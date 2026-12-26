@@ -5,7 +5,7 @@
   "description_en": "Open geospatial dataset covering Northwestern Tunisia's Kroumirie, Mogods, and Medjerda valley (Jendouba, Béja, Bizerte), built on real OpenStreetMap road \u0026 trail geometries (OSRM) and Copernicus DEM GLO-90 terrain elevations (Open-Meteo).",
   "crs": "EPSG:4326",
   "crs_name": "WGS 84 (World Geodetic System 1984)",
-  "created_at": "2026-12-26T19:50:54Z",
+  "created_at": "2026-12-26T20:15:31Z",
   "version": "1.0.0",
   "author": "Mahdi Madi — Ingénieur Géospatial \u0026 Full-Stack",
   "partners": [
@@ -181,10 +181,10 @@
         "field": "photo_url",
         "type": "string (URL)",
         "nullable": true,
-        "constraint": "Wikimedia Commons",
-        "description_fr": "Photographie réelle vérifiée (960px)",
-        "description_en": "Verified real landmark photo (960px)",
-        "example": "https://thumb.wikimedia.org/.../Dougga.jpg"
+        "constraint": "Self-hosted (CC)",
+        "description_fr": "Photographie réelle hébergée localement (960px)",
+        "description_en": "Self-hosted real landmark photo (960px)",
+        "example": "./photos/poi-007.jpg"
       },
       {
         "field": "photo_credit",

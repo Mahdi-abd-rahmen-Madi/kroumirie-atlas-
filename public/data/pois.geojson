@@ -36,7 +36,7 @@
         "name_fr": "Tabarka — Les Aiguilles \u0026 Fort Génois",
         "photo_credit": "Touzrimounir / Wikimedia Commons",
         "photo_license": "CC BY-SA 4.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Aiguilles_de_Tabarka_4.jpg/960px-Aiguilles_de_Tabarka_4.jpg"
+        "photo_url": "./photos/poi-001.jpg"
       }
     },
     {
@@ -67,7 +67,7 @@
         "name_fr": "Parc National d’El Feija",
         "photo_credit": "Mokdad.nysrine / Wikimedia Commons",
         "photo_license": "CC BY-SA 3.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Feija_National_Park_5.JPG/960px-Feija_National_Park_5.JPG"
+        "photo_url": "./photos/poi-002.jpg"
       }
     },
     {
@@ -98,7 +98,7 @@
         "name_fr": "Hammam Bourguiba — Sources Hydrothermales",
         "photo_credit": "Wikimedia Commons",
         "photo_license": "CC BY-SA 3.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Kroumirie.jpg/960px-Kroumirie.jpg"
+        "photo_url": "./photos/poi-003.jpg"
       }
     },
     {
@@ -129,7 +129,7 @@
         "name_fr": "Aïn Draham — Crêtes de Kroumirie",
         "photo_credit": "Habib M’henni / Wikimedia Commons",
         "photo_license": "CC BY 3.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A%C3%AFn_Draham%2C_d%C3%A9cembre_2014_%2803%29.jpg/960px-A%C3%AFn_Draham%2C_d%C3%A9cembre_2014_%2803%29.jpg"
+        "photo_url": "./photos/poi-004.jpg"
       }
     },
     {
@@ -160,7 +160,7 @@
         "name_fr": "Béni M’Tir — Barrage \u0026 Cascade",
         "photo_credit": "Noomen9 / Wikimedia Commons",
         "photo_license": "CC BY-SA 4.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Barrage_beni_mtir_vue_d_ehaut.jpg/960px-Barrage_beni_mtir_vue_d_ehaut.jpg"
+        "photo_url": "./photos/poi-005.jpg"
       }
     },
     {
@@ -191,7 +191,7 @@
         "name_fr": "Bulla Regia — Villas Souterraines",
         "photo_credit": "Houss 2020 / Wikimedia Commons",
         "photo_license": "CC BY-SA 4.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Bulla_regia_archaeological_site.jpg/960px-Bulla_regia_archaeological_site.jpg"
+        "photo_url": "./photos/poi-006.jpg"
       }
     },
     {
@@ -222,7 +222,7 @@
         "name_fr": "Dougga (Thugga) — Cité Antique UNESCO",
         "photo_credit": "Emna Trabelsi / Wikimedia Commons",
         "photo_license": "CC BY-SA 3.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Dougga%2C_Beja.jpg/960px-Dougga%2C_Beja.jpg"
+        "photo_url": "./photos/poi-007.jpg"
       }
     },
     {
@@ -253,7 +253,7 @@
         "name_fr": "Testour — Vallée de la Medjerda",
         "photo_credit": "Noomen9 / Wikimedia Commons",
         "photo_license": "CC BY-SA 4.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Grande_Mosqu%C3%A9e_de_Testour_31.jpg/960px-Grande_Mosqu%C3%A9e_de_Testour_31.jpg"
+        "photo_url": "./photos/poi-008.jpg"
       }
     },
     {
@@ -284,7 +284,7 @@
         "name_fr": "Cap Serrat — Falaises des Mogods",
         "photo_credit": "DrFO.Jr.Tn / Wikimedia Commons",
         "photo_license": "CC BY 3.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Cap_Serrat_-_May_2009.jpg/960px-Cap_Serrat_-_May_2009.jpg"
+        "photo_url": "./photos/poi-009.jpg"
       }
     },
     {
@@ -315,7 +315,7 @@
         "name_fr": "Parc National de l’Ichkeul (UNESCO)",
         "photo_credit": "Wikimedia Commons",
         "photo_license": "CC BY-SA 3.0",
-        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Vue_matinale_de_la_montagne_dominant_le_parc_Ichkeul.jpg/960px-Vue_matinale_de_la_montagne_dominant_le_parc_Ichkeul.jpg"
+        "photo_url": "./photos/poi-010.jpg"
       }
     }
   ]

@@ -96,6 +96,8 @@ export default function App() {
   const [scrubPoint, setScrubPoint] = useState<ScrubPoint | null>(null);
   const [flyTarget, setFlyTarget] = useState<FlyThroughTarget | null>(null);
   const [flyProgress, setFlyProgress] = useState<FlyThroughProgress | null>(null);
+  const [flyPaused, setFlyPaused] = useState(false);
+  const [flySpeed, setFlySpeed] = useState(1);
 
   // Routing state
   const [originId, setOriginId] = useState('POI-001');
@@ -284,6 +286,7 @@ export default function App() {
   const handleStartRouteFly = useCallback(() => {
     if (!computedRoute) return;
     setSelectedPoiId(null);
+    setFlyPaused(false);
     setFlyTarget({
       coords: computedRoute.coordinates,
       profile: computedRoute.elevation_profile,
@@ -299,6 +302,7 @@ export default function App() {
       if (!feat) return;
       setSelectedCircuitId(circuitId);
       setSelectedPoiId(null);
+      setFlyPaused(false);
       setFlyTarget({
         coords: feat.geometry.coordinates,
         profile: feat.properties.elevation_profile,
@@ -310,6 +314,7 @@ export default function App() {
   );
 
   const handleStopFly = useCallback(() => {
+    setFlyPaused(false);
     setFlyTarget(null);
   }, []);
 
@@ -373,6 +378,8 @@ export default function App() {
         computedRoute={computedRoute}
         scrubPoint={scrubPoint}
         flyTarget={flyTarget}
+        flyPaused={flyPaused}
+        flySpeed={flySpeed}
         onFlyProgress={setFlyProgress}
         onFlyStop={handleStopFly}
         cameraCommand={cameraCommand}
@@ -476,19 +483,44 @@ export default function App() {
         </div>
       </header>
 
-      {/* Floating 3D Fly-Through Telemetry HUD */}
+      {/* Floating Cinema Drone 3D Fly-Through Telemetry HUD */}
       {flyProgress && (
         <div className="fly-hud-pill">
-          <Play size={12} className="text-amber-400" />
-          <span className="font-mono-data font-bold text-amber-300">{flyProgress.label}</span>
-          <span className="h-3 w-px bg-slate-700" />
-          <span className="font-mono-data">{flyProgress.km} / {flyProgress.totalKm} km</span>
-          <span className="font-mono-data text-emerald-400">{flyProgress.elevM} m</span>
-          <span className="font-mono-data text-slate-400">{flyProgress.pct}%</span>
+          <button
+            type="button"
+            onClick={() => setFlyPaused((p) => !p)}
+            aria-label={flyPaused ? 'Resume fly-through' : 'Pause fly-through'}
+            className="flex h-6 w-6 items-center justify-center rounded-full bg-amber-400 text-[#020617] transition hover:brightness-110"
+          >
+            {flyPaused ? <Play size={11} /> : <span className="h-2.5 w-2.5 flex gap-0.5"><span className="h-2.5 w-1 bg-[#020617]" /><span className="h-2.5 w-1 bg-[#020617]" /></span>}
+          </button>
+          <span className="font-mono-data text-[11px] font-bold text-amber-300">{flyProgress.label}</span>
+          <div className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-slate-800 sm:block">
+            <div
+              className="h-full bg-gradient-to-r from-sky-400 to-amber-300 transition-all duration-100"
+              style={{ width: `${flyProgress.pct}%` }}
+            />
+          </div>
+          <span className="font-mono-data text-[10.5px]">{flyProgress.km} / {flyProgress.totalKm} km</span>
+          <span className="font-mono-data text-[10.5px] text-emerald-400">{flyProgress.elevM} m</span>
+          <div className="flex items-center rounded-full border border-slate-700 bg-slate-900 p-0.5 font-mono-data text-[9px]">
+            {[0.5, 1, 2].map((spd) => (
+              <button
+                key={spd}
+                type="button"
+                onClick={() => setFlySpeed(spd)}
+                className={`rounded-full px-1.5 py-0.5 font-bold transition ${
+                  flySpeed === spd ? 'bg-cyan-400 text-[#020617]' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                {spd}×
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             onClick={handleStopFly}
-            className="ml-1 inline-flex items-center gap-1 rounded-full bg-rose-500/90 px-2.5 py-0.5 font-mono-data text-[10px] font-bold text-white hover:bg-rose-400"
+            className="inline-flex items-center gap-1 rounded-full bg-rose-500/90 px-2.5 py-0.5 font-mono-data text-[10px] font-bold text-white hover:bg-rose-400"
           >
             <Square size={9} />
             Stop

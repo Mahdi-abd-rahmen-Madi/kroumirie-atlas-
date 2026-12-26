@@ -39,7 +39,6 @@ export function PoiInspector({
           <img
             src={poi.photo_url}
             alt={lang === 'fr' ? poi.name_fr : poi.name_en}
-            referrerPolicy="no-referrer"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/20 to-black/35" />

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import maplibregl, { type Map as MLMap, type Marker } from 'maplibre-gl';
+import maplibregl, { type Map as MLMap } from 'maplibre-gl';
 import { bboxToBounds, coordsToBounds, haversineKm } from '../lib/geo';
 import { CATEGORY_META, CIRCUIT_COLORS_DARK } from '../lib/i18n';
 import type {
@@ -43,6 +43,8 @@ interface KroumirieMapProps {
   computedRoute: ComputedRoute | null;
   scrubPoint: ScrubPoint | null;
   flyTarget: FlyThroughTarget | null;
+  flyPaused: boolean;
+  flySpeed: number;
   onFlyProgress: (p: FlyThroughProgress | null) => void;
   onFlyStop: () => void;
   cameraCommand: MapCameraCommand;
@@ -95,6 +97,15 @@ function bearingDeg(a: [number, number], b: [number, number]): number {
   return ((Math.atan2(y, x) * 180) / Math.PI + 360) % 360;
 }
 
+function lerpAngle(curr: number, target: number, alpha: number): number {
+  let diff = ((target - curr + 540) % 360) - 180;
+  return (curr + diff * alpha + 360) % 360;
+}
+
+function smoothstep(t: number): number {
+  return t * t * (3 - 2 * t);
+}
+
 function buildCumulativeKm(coords: [number, number][]): number[] {
   const cum = [0];
   for (let i = 1; i < coords.length; i++) {
@@ -103,25 +114,50 @@ function buildCumulativeKm(coords: [number, number][]): number[] {
   return cum;
 }
 
-function interpolateOnLine(
-  coords: [number, number][],
-  cumKm: number[],
-  targetKm: number,
-): { coord: [number, number]; heading: number } {
-  const total = cumKm[cumKm.length - 1] || 1;
-  const clamped = Math.max(0, Math.min(total, targetKm));
+function resamplePolyline(coords: [number, number][], stepKm = 0.25): { pts: [number, number][]; cum: number[]; totalKm: number } {
+  const rawCum = buildCumulativeKm(coords);
+  const totalKm = rawCum[rawCum.length - 1] || 1;
+  const count = Math.max(20, Math.min(800, Math.ceil(totalKm / stepKm)));
+  const pts: [number, number][] = [];
+  const cum: number[] = [];
   let idx = 0;
-  while (idx < cumKm.length - 2 && cumKm[idx + 1] < clamped) idx++;
-  const segStart = cumKm[idx];
-  const segEnd = cumKm[idx + 1] || segStart + 0.001;
-  const t = Math.max(0, Math.min(1, (clamped - segStart) / (segEnd - segStart)));
-  const a = coords[idx];
-  const b = coords[Math.min(coords.length - 1, idx + 1)];
-  const ahead = coords[Math.min(coords.length - 1, idx + 2)];
-  return {
-    coord: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t],
-    heading: bearingDeg(a, ahead),
-  };
+  for (let s = 0; s <= count; s++) {
+    const d = (s / count) * totalKm;
+    while (idx < rawCum.length - 2 && rawCum[idx + 1] < d) idx++;
+    const segStart = rawCum[idx];
+    const segEnd = rawCum[idx + 1] || segStart + 0.0001;
+    const t = Math.max(0, Math.min(1, (d - segStart) / (segEnd - segStart)));
+    const a = coords[idx];
+    const b = coords[Math.min(coords.length - 1, idx + 1)];
+    pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    cum.push(d);
+  }
+  return { pts, cum, totalKm };
+}
+
+function sampleAtKm(pts: [number, number][], cum: number[], d: number): [number, number] {
+  const total = cum[cum.length - 1] || 1;
+  const clamped = Math.max(0, Math.min(total, d));
+  const f = (clamped / total) * (pts.length - 1);
+  const lo = Math.floor(f);
+  const hi = Math.min(pts.length - 1, lo + 1);
+  const t = f - lo;
+  return [
+    pts[lo][0] + (pts[hi][0] - pts[lo][0]) * t,
+    pts[lo][1] + (pts[hi][1] - pts[lo][1]) * t,
+  ];
+}
+
+function buildTrailUpTo(pts: [number, number][], cum: number[], d: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (let i = 0; i < pts.length; i++) {
+    if (cum[i] <= d) out.push(pts[i]);
+    else break;
+  }
+  const head = sampleAtKm(pts, cum, d);
+  if (out.length === 0) out.push(pts[0]);
+  out.push(head);
+  return out;
 }
 
 function interpolateElevation(profile: ElevationPoint[], targetKm: number): number {
@@ -143,8 +179,110 @@ function findFirstSymbolLayerId(map: MLMap): string | undefined {
   return layers.find((l) => l.type === 'symbol')?.id;
 }
 
+/** Draw crisp high-DPI WebGL marker sprites (0 DOM lag, 100% locked to 3D terrain) */
+function createPoiSprite(label: string, fillColor: string, variant: 'default' | 'selected' | 'route'): ImageData {
+  const size = 96; // rendered at pixelRatio=2 -> 48x48 logical px max
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const cx = size / 2;
+  const cy = size / 2;
+
+  const radius = variant === 'selected' ? 28 : variant === 'route' ? 25 : 22;
+
+  // Outer glow ring
+  if (variant === 'selected') {
+    const grad = ctx.createRadialGradient(cx, cy, radius, cx, cy, 45);
+    grad.addColorStop(0, `${fillColor}aa`);
+    grad.addColorStop(1, `${fillColor}00`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 45, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (variant === 'route') {
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius + 9, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.48)';
+    ctx.beginPath();
+    ctx.arc(cx, cy + 2, radius + 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Main disc
+  ctx.fillStyle = fillColor;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp ring border
+  ctx.lineWidth = variant === 'selected' ? 6 : 4.5;
+  ctx.strokeStyle = variant === 'route' ? '#fbbf24' : '#ffffff';
+  ctx.stroke();
+
+  // Label digits
+  ctx.fillStyle = '#020617';
+  ctx.font = variant === 'selected' ? '700 24px "JetBrains Mono", monospace' : '700 21px "JetBrains Mono", monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(label, cx, cy + 1);
+
+  return ctx.getImageData(0, 0, size, size);
+}
+
+function registerPoiSprites(map: MLMap, pois: AtlasData['pois']) {
+  for (const f of pois.features) {
+    const p = f.properties;
+    const color = CATEGORY_META[p.category].color;
+    const digits = p.id.slice(-2);
+    const variants: Array<['default' | 'selected' | 'route', string]> = [
+      ['default', `poi-${digits}`],
+      ['selected', `poi-sel-${digits}`],
+      ['route', `poi-rt-${digits}`],
+    ];
+    for (const [variant, name] of variants) {
+      if (!map.hasImage(name)) {
+        map.addImage(name, createPoiSprite(digits, color, variant), { pixelRatio: 2 });
+      }
+    }
+  }
+}
+
+function buildPoiFeatureCollection(
+  pois: AtlasData['pois'],
+  visibility: LayerVisibility,
+  selectedPoiId: string | null,
+  routePath: string[],
+): GeoJSON.FeatureCollection<GeoJSON.Point> {
+  return {
+    type: 'FeatureCollection',
+    features: pois.features
+      .filter((f) => visibility.categories[f.properties.category])
+      .map((f) => {
+        const id = f.properties.id;
+        const digits = id.slice(-2);
+        const isSel = selectedPoiId === id;
+        const inRt = routePath.includes(id);
+        const icon = isSel ? `poi-sel-${digits}` : inRt ? `poi-rt-${digits}` : `poi-${digits}`;
+        const sortKey = isSel ? 30 : inRt ? 20 : 10;
+        return {
+          type: 'Feature',
+          id,
+          geometry: f.geometry,
+          properties: {
+            id,
+            icon,
+            sortKey,
+          },
+        };
+      }),
+  };
+}
+
 export function KroumirieMap({
-  lang,
   data,
   basemap,
   terrain,
@@ -156,6 +294,8 @@ export function KroumirieMap({
   computedRoute,
   scrubPoint,
   flyTarget,
+  flyPaused,
+  flySpeed,
   onFlyProgress,
   onFlyStop,
   cameraCommand,
@@ -163,12 +303,37 @@ export function KroumirieMap({
 }: KroumirieMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MLMap | null>(null);
-  const markersRef = useRef<Map<string, Marker>>(new Map());
   const loadedRef = useRef(false);
 
-  // Refs for latest props inside style.load / animation callbacks
-  const latestRef = useRef({ basemap, terrain, visibility, isochrones, selectedCircuitId, computedRoute, scrubPoint });
-  latestRef.current = { basemap, terrain, visibility, isochrones, selectedCircuitId, computedRoute, scrubPoint };
+  const onSelectPoiRef = useRef(onSelectPoi);
+  onSelectPoiRef.current = onSelectPoi;
+  const onFlyStopRef = useRef(onFlyStop);
+  onFlyStopRef.current = onFlyStop;
+  const flyPausedRef = useRef(flyPaused);
+  flyPausedRef.current = flyPaused;
+  const flySpeedRef = useRef(flySpeed);
+  flySpeedRef.current = flySpeed;
+
+  const latestRef = useRef({
+    basemap,
+    terrain,
+    visibility,
+    isochrones,
+    selectedCircuitId,
+    selectedPoiId,
+    computedRoute,
+    scrubPoint,
+  });
+  latestRef.current = {
+    basemap,
+    terrain,
+    visibility,
+    isochrones,
+    selectedCircuitId,
+    selectedPoiId,
+    computedRoute,
+    scrubPoint,
+  };
 
   const styledCircuitsRef = useRef(data.circuits);
   styledCircuitsRef.current = {
@@ -184,7 +349,6 @@ export function KroumirieMap({
 
   const applyTerrainAndSky = (map: MLMap) => {
     const st = latestRef.current;
-    // Separate DEM source for 3D terrain mesh
     if (!map.getSource('terrain-dem')) {
       map.addSource('terrain-dem', {
         type: 'raster-dem',
@@ -201,10 +365,9 @@ export function KroumirieMap({
         map.setTerrain(null);
       }
     } catch {
-      // ignore if style is momentarily transitioning
+      // transient style switch
     }
 
-    // Separate DEM source for hillshade layer (prevents MapLibre source contention)
     if (!map.getSource('hillshade-dem')) {
       map.addSource('hillshade-dem', {
         type: 'raster-dem',
@@ -218,7 +381,7 @@ export function KroumirieMap({
     const hillPaint =
       st.basemap === 'dark'
         ? {
-            'hillshade-exaggeration': 0.85,
+            'hillshade-exaggeration': 0.72,
             'hillshade-illumination-direction': 315,
             'hillshade-illumination-anchor': 'map' as const,
             'hillshade-highlight-color': '#38bdf8',
@@ -226,7 +389,7 @@ export function KroumirieMap({
             'hillshade-accent-color': '#10b981',
           }
         : {
-            'hillshade-exaggeration': 0.55,
+            'hillshade-exaggeration': 0.42,
             'hillshade-illumination-direction': 315,
             'hillshade-illumination-anchor': 'map' as const,
             'hillshade-highlight-color': '#fef3c7',
@@ -241,9 +404,7 @@ export function KroumirieMap({
           id: 'terrain-hillshade',
           type: 'hillshade',
           source: 'hillshade-dem',
-          layout: {
-            visibility: st.terrain.hillshade ? 'visible' : 'none',
-          },
+          layout: { visibility: st.terrain.hillshade ? 'visible' : 'none' },
           paint: hillPaint,
         },
         beforeId,
@@ -255,7 +416,6 @@ export function KroumirieMap({
       });
     }
 
-    // Atmospheric horizon sky
     const mapWithSky = map as MLMap & { setSky?: (sky: Record<string, unknown>) => void };
     if (typeof mapWithSky.setSky === 'function') {
       try {
@@ -281,7 +441,7 @@ export function KroumirieMap({
               },
         );
       } catch {
-        // graceful no-op on older WebGL drivers
+        // graceful no-op
       }
     }
   };
@@ -289,8 +449,9 @@ export function KroumirieMap({
   const addOverlays = (map: MLMap) => {
     const st = latestRef.current;
     applyTerrainAndSky(map);
+    registerPoiSprites(map, data.pois);
 
-    // 1. Travel-time Isochrones (30 / 60 / 90 min)
+    // 1. Isochrones
     if (!map.getSource('isochrones')) {
       map.addSource('isochrones', {
         type: 'geojson',
@@ -302,14 +463,7 @@ export function KroumirieMap({
         source: 'isochrones',
         paint: {
           'fill-color': ['coalesce', ['get', 'color'], '#22d3ee'],
-          'fill-opacity': [
-            'match',
-            ['get', 'minutes'],
-            30, 0.22,
-            60, 0.14,
-            90, 0.08,
-            0.12,
-          ],
+          'fill-opacity': ['match', ['get', 'minutes'], 30, 0.22, 60, 0.14, 90, 0.08, 0.12],
         },
       });
       map.addLayer({
@@ -325,7 +479,7 @@ export function KroumirieMap({
       });
     }
 
-    // 2. Full 14-edge OSM routing graph
+    // 2. Full OSM routing graph
     if (!map.getSource('network')) {
       map.addSource('network', {
         type: 'geojson',
@@ -394,20 +548,14 @@ export function KroumirieMap({
       });
     }
 
-    // 4. Active computed route (glow + gold + dashed core)
+    // 4. Active computed route
     if (!map.getSource('computed-route')) {
       map.addSource('computed-route', {
         type: 'geojson',
         data: {
           type: 'FeatureCollection',
           features: st.computedRoute
-            ? [
-                {
-                  type: 'Feature',
-                  geometry: { type: 'LineString', coordinates: st.computedRoute.coordinates },
-                  properties: {},
-                },
-              ]
+            ? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: st.computedRoute.coordinates }, properties: {} }]
             : [],
         },
       });
@@ -416,39 +564,82 @@ export function KroumirieMap({
         type: 'line',
         source: 'computed-route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: {
-          'line-color': '#f59e0b',
-          'line-width': 14,
-          'line-blur': 6,
-          'line-opacity': 0.55,
-        },
+        paint: { 'line-color': '#f59e0b', 'line-width': 14, 'line-blur': 6, 'line-opacity': 0.5 },
       });
       map.addLayer({
         id: 'computed-route-line',
         type: 'line',
         source: 'computed-route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: {
-          'line-color': '#fbbf24',
-          'line-width': 4.6,
-          'line-opacity': 1,
-        },
+        paint: { 'line-color': '#fbbf24', 'line-width': 4.4, 'line-opacity': 0.95 },
       });
       map.addLayer({
         id: 'computed-route-core',
         type: 'line',
         source: 'computed-route',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
-        paint: {
-          'line-color': '#ffffff',
-          'line-width': 1.4,
-          'line-dasharray': [2, 3],
-          'line-opacity': 0.92,
+        paint: { 'line-color': '#ffffff', 'line-width': 1.3, 'line-dasharray': [2, 3], 'line-opacity': 0.9 },
+      });
+    }
+
+    // 5. Progressive Fly-Through glowing trail
+    if (!map.getSource('fly-trail')) {
+      map.addSource('fly-trail', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'fly-trail-glow',
+        type: 'line',
+        source: 'fly-trail',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#38bdf8', 'line-width': 14, 'line-blur': 7, 'line-opacity': 0.72 },
+      });
+      map.addLayer({
+        id: 'fly-trail-line',
+        type: 'line',
+        source: 'fly-trail',
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: { 'line-color': '#ffffff', 'line-width': 3.5, 'line-opacity': 1 },
+      });
+    }
+
+    // 6. Native WebGL GPU-locked POI symbol markers (ZERO drift over 3D terrain!)
+    if (!map.getSource('pois')) {
+      map.addSource('pois', {
+        type: 'geojson',
+        data: buildPoiFeatureCollection(
+          data.pois,
+          st.visibility,
+          st.selectedPoiId,
+          st.computedRoute?.poi_path ?? [],
+        ),
+      });
+      map.addLayer({
+        id: 'pois-markers',
+        type: 'symbol',
+        source: 'pois',
+        layout: {
+          'icon-image': ['get', 'icon'],
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+          'icon-pitch-alignment': 'viewport',
+          'icon-rotation-alignment': 'viewport',
+          'icon-size': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            7, 0.56,
+            9, 0.66,
+            11, 0.78,
+            13, 0.9,
+          ],
+          'symbol-sort-key': ['get', 'sortKey'],
         },
       });
     }
 
-    // 5. Live elevation-scrub / 3D fly-through beacon
+    // 7. Scrub / Fly-Through traveler beacon
     if (!map.getSource('scrub-beacon')) {
       map.addSource('scrub-beacon', {
         type: 'geojson',
@@ -469,7 +660,7 @@ export function KroumirieMap({
           'circle-opacity': 0.35,
           'circle-stroke-width': 1.5,
           'circle-stroke-color': '#fef3c7',
-          'circle-stroke-opacity': 0.85,
+          'circle-stroke-opacity': 0.9,
         },
       });
       map.addLayer({
@@ -477,7 +668,7 @@ export function KroumirieMap({
         type: 'circle',
         source: 'scrub-beacon',
         paint: {
-          'circle-radius': 5.5,
+          'circle-radius': 5.8,
           'circle-color': '#ffffff',
           'circle-stroke-width': 2.5,
           'circle-stroke-color': '#f59e0b',
@@ -511,14 +702,37 @@ export function KroumirieMap({
       addOverlays(map);
     });
 
+    // Click & cursor hit-testing on WebGL POI layer (with generous tolerance box)
+    map.on('click', (e) => {
+      if (!map.getLayer('pois-markers')) return;
+      const box: [maplibregl.PointLike, maplibregl.PointLike] = [
+        [e.point.x - 10, e.point.y - 10],
+        [e.point.x + 10, e.point.y + 10],
+      ];
+      const features = map.queryRenderedFeatures(box, { layers: ['pois-markers'] });
+      if (features.length > 0) {
+        const id = features[0].properties?.id as string | undefined;
+        if (id) onSelectPoiRef.current(id);
+      }
+    });
+
+    map.on('mouseenter', 'pois-markers', () => {
+      map.getCanvas().style.cursor = 'pointer';
+    });
+    map.on('mouseleave', 'pois-markers', () => {
+      map.getCanvas().style.cursor = '';
+    });
+
     map.on('dragstart', () => {
-      onFlyStop();
+      onFlyStopRef.current();
+    });
+
+    map.getCanvas().addEventListener('webglcontextlost', () => {
+      onFlyStopRef.current();
     });
 
     mapRef.current = map;
     return () => {
-      markersRef.current.forEach((m) => m.remove());
-      markersRef.current.clear();
       map.remove();
       mapRef.current = null;
       loadedRef.current = false;
@@ -550,8 +764,7 @@ export function KroumirieMap({
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     const src = map.getSource('isochrones') as maplibregl.GeoJSONSource | undefined;
-    if (!src) return;
-    src.setData((isochrones ?? { type: 'FeatureCollection', features: [] }) as unknown as GeoJSON.GeoJSON);
+    if (src) src.setData((isochrones ?? { type: 'FeatureCollection', features: [] }) as unknown as GeoJSON.GeoJSON);
   }, [isochrones]);
 
   // Layer visibility & circuit focus
@@ -585,156 +798,163 @@ export function KroumirieMap({
     }
   }, [visibility.circuits, visibility.routingNetwork, selectedCircuitId]);
 
+  // Update WebGL POI layer whenever filter/selection/route changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const src = map.getSource('pois') as maplibregl.GeoJSONSource | undefined;
+    if (src) {
+      src.setData(
+        buildPoiFeatureCollection(
+          data.pois,
+          visibility,
+          selectedPoiId,
+          computedRoute?.poi_path ?? [],
+        ),
+      );
+    }
+  }, [data.pois, visibility, selectedPoiId, computedRoute]);
+
   // Computed route overlay
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     const src = map.getSource('computed-route') as maplibregl.GeoJSONSource | undefined;
-    if (!src) return;
-    src.setData({
-      type: 'FeatureCollection',
-      features: computedRoute
-        ? [
-            {
-              type: 'Feature',
-              geometry: { type: 'LineString', coordinates: computedRoute.coordinates },
-              properties: {},
-            },
-          ]
-        : [],
-    });
+    if (src) {
+      src.setData({
+        type: 'FeatureCollection',
+        features: computedRoute
+          ? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: computedRoute.coordinates }, properties: {} }]
+          : [],
+      });
+    }
   }, [computedRoute]);
 
-  // Live scrub beacon update (from elevation chart hover)
+  // Live scrub beacon update
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current || flyTarget) return;
     const src = map.getSource('scrub-beacon') as maplibregl.GeoJSONSource | undefined;
-    if (!src) return;
-    src.setData({
-      type: 'FeatureCollection',
-      features: scrubPoint
-        ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: scrubPoint.coord }, properties: {} }]
-        : [],
-    });
+    if (src) {
+      src.setData({
+        type: 'FeatureCollection',
+        features: scrubPoint
+          ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: scrubPoint.coord }, properties: {} }]
+          : [],
+      });
+    }
   }, [scrubPoint, flyTarget]);
 
-  // Animated 3D Route Fly-Through via requestAnimationFrame
+  // Stabilized Cinema Drone 3D Fly-Through (resampled + 2.5km look-ahead + low-pass heading + glowing trail)
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !loadedRef.current || !flyTarget || flyTarget.coords.length < 2) {
+    if (!map || !loadedRef.current) return;
+
+    const clearFlyLayers = () => {
+      try {
+        if (!(map as unknown as { style?: unknown }).style) return;
+        const trail = map.getSource('fly-trail') as maplibregl.GeoJSONSource | undefined;
+        trail?.setData({ type: 'FeatureCollection', features: [] });
+        const beacon = map.getSource('scrub-beacon') as maplibregl.GeoJSONSource | undefined;
+        beacon?.setData({ type: 'FeatureCollection', features: [] });
+      } catch {
+        // ignore if WebGL context or style was lost
+      }
+    };
+
+    if (!flyTarget || flyTarget.coords.length < 2) {
+      clearFlyLayers();
       return;
     }
 
-    const cumKm = buildCumulativeKm(flyTarget.coords);
-    const geomTotalKm = cumKm[cumKm.length - 1] || 1;
+    const { pts, cum, totalKm: geomTotalKm } = resamplePolyline(flyTarget.coords, 0.25);
     const displayTotalKm = flyTarget.totalKm || geomTotalKm;
-    const durationMs = Math.min(20000, Math.max(9000, displayTotalKm * 120));
-    let startTime = 0;
+    const baseDurationMs = Math.min(28000, Math.max(12000, displayTotalKm * 180));
+    const lookAheadKm = Math.min(4.0, Math.max(1.5, geomTotalKm * 0.08));
+
+    let progress = 0; // 0..1
+    let lastTs = 0;
     let rafId = 0;
+    let smoothBearing = bearingDeg(pts[0], sampleAtKm(pts, cum, lookAheadKm));
 
     const frame = (ts: number) => {
-      if (!startTime) startTime = ts;
-      const pct = Math.min(1, (ts - startTime) / durationMs);
-      const currGeomKm = pct * geomTotalKm;
-      const currDisplayKm = pct * displayTotalKm;
-      const { coord, heading } = interpolateOnLine(flyTarget.coords, cumKm, currGeomKm);
-      const elevM = interpolateElevation(flyTarget.profile, currDisplayKm);
+      if (!(map as unknown as { style?: unknown }).style) {
+        onFlyStopRef.current();
+        return;
+      }
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(80, ts - lastTs); // cap delta on background tab switches
+      lastTs = ts;
 
-      const src = map.getSource('scrub-beacon') as maplibregl.GeoJSONSource | undefined;
-      if (src) {
-        src.setData({
-          type: 'FeatureCollection',
-          features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: coord }, properties: {} }],
-        });
+      if (!flyPausedRef.current) {
+        progress = Math.min(1, progress + (dt * flySpeedRef.current) / baseDurationMs);
       }
 
-      map.jumpTo({
-        center: coord,
-        zoom: 11.2,
-        pitch: 62,
-        bearing: heading,
-      });
+      const eased = smoothstep(progress);
+      const currGeomKm = eased * geomTotalKm;
+      const currDisplayKm = eased * displayTotalKm;
+      const currCoord = sampleAtKm(pts, cum, currGeomKm);
+      const lookCoord = sampleAtKm(pts, cum, Math.min(geomTotalKm, currGeomKm + lookAheadKm));
+      const camCenter = sampleAtKm(pts, cum, Math.min(geomTotalKm, currGeomKm + lookAheadKm * 0.35));
+
+      const rawTargetBearing = bearingDeg(currCoord, lookCoord);
+      smoothBearing = lerpAngle(smoothBearing, rawTargetBearing, 0.045);
+
+      const elevM = interpolateElevation(flyTarget.profile, currDisplayKm);
+
+      try {
+        const beaconSrc = map.getSource('scrub-beacon') as maplibregl.GeoJSONSource | undefined;
+        beaconSrc?.setData({
+          type: 'FeatureCollection',
+          features: [{ type: 'Feature', geometry: { type: 'Point', coordinates: currCoord }, properties: {} }],
+        });
+
+        const trailSrc = map.getSource('fly-trail') as maplibregl.GeoJSONSource | undefined;
+        trailSrc?.setData({
+          type: 'FeatureCollection',
+          features: [
+            {
+              type: 'Feature',
+              geometry: { type: 'LineString', coordinates: buildTrailUpTo(pts, cum, currGeomKm) },
+              properties: {},
+            },
+          ],
+        });
+
+        map.jumpTo({
+          center: camCenter,
+          zoom: 10.65,
+          pitch: 55,
+          bearing: smoothBearing,
+        });
+      } catch {
+        onFlyStopRef.current();
+        return;
+      }
 
       onFlyProgress({
         km: Math.round(currDisplayKm * 10) / 10,
         totalKm: Math.round(displayTotalKm * 10) / 10,
         elevM,
-        pct: Math.round(pct * 100),
+        pct: Math.round(progress * 100),
         label: flyTarget.label,
       });
 
-      if (pct < 1) {
+      if (progress < 1) {
         rafId = requestAnimationFrame(frame);
       } else {
-        onFlyStop();
+        onFlyStopRef.current();
       }
     };
 
     rafId = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(rafId);
+      clearFlyLayers();
       onFlyProgress(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flyTarget]);
-
-  // Glowing numbered POI markers
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    markersRef.current.forEach((m) => m.remove());
-    markersRef.current.clear();
-
-    for (const feat of data.pois.features) {
-      const p = feat.properties;
-      if (!visibility.categories[p.category]) continue;
-
-      const meta = CATEGORY_META[p.category];
-      const isSelected = selectedPoiId === p.id;
-      const inRoute = computedRoute?.poi_path.includes(p.id) ?? false;
-      const size = isSelected ? 32 : inRoute ? 26 : 22;
-      const borderColor = isSelected ? '#ffffff' : inRoute ? '#fbbf24' : 'rgba(255,255,255,0.88)';
-      const glow = isSelected
-        ? `0 0 0 5px ${meta.color}55, 0 0 18px ${meta.color}`
-        : inRoute
-          ? '0 0 0 3px rgba(251,191,36,0.35), 0 4px 12px rgba(0,0,0,0.6)'
-          : `0 0 10px ${meta.color}66, 0 3px 10px rgba(0,0,0,0.55)`;
-
-      const el = document.createElement('button');
-      el.type = 'button';
-      el.ariaLabel = `${p.id} ${lang === 'fr' ? p.name_fr : p.name_en}`;
-      el.title = `${p.id} — ${lang === 'fr' ? p.name_fr : p.name_en} (${p.elevation_m} m)`;
-      el.style.cssText = `
-        width:${size}px;
-        height:${size}px;
-        border-radius:9999px;
-        background:${meta.color};
-        color:#020617;
-        font-family:'JetBrains Mono',monospace;
-        font-size:${isSelected ? '10px' : '8.5px'};
-        font-weight:700;
-        border:2px solid ${borderColor};
-        box-shadow:${glow};
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        cursor:pointer;
-        transition:transform 150ms ease, box-shadow 150ms ease;
-      `;
-      el.textContent = p.id.slice(-2);
-      el.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        onSelectPoi(p.id);
-      });
-
-      const marker = new maplibregl.Marker({ element: el, anchor: 'center' })
-        .setLngLat(p.coordinates)
-        .addTo(map);
-      markersRef.current.set(p.id, marker);
-    }
-  }, [data.pois, visibility.categories, selectedPoiId, computedRoute, lang, onSelectPoi]);
 
   // Camera transitions (Story chapters & Explore commands)
   useEffect(() => {
@@ -752,8 +972,8 @@ export function KroumirieMap({
 
     if (cameraCommand.kind === 'bbox') {
       map.fitBounds(bboxToBounds(data.validation.bbox), {
-        padding: { top: 88, bottom: 72, left: leftPad, right: rightPad },
-        pitch: 42,
+        padding: { top: 88, bottom: 138, left: leftPad, right: rightPad },
+        pitch: 40,
         bearing: -8,
         duration: 900,
       });
@@ -764,8 +984,8 @@ export function KroumirieMap({
       const c = data.circuits.features.find((f) => f.properties.id === cameraCommand.id);
       if (c) {
         map.fitBounds(coordsToBounds(c.geometry.coordinates), {
-          padding: { top: 96, bottom: 82, left: leftPad, right: rightPad },
-          pitch: 50,
+          padding: { top: 96, bottom: 144, left: leftPad, right: rightPad },
+          pitch: 48,
           bearing: -12,
           duration: 900,
         });
@@ -778,10 +998,10 @@ export function KroumirieMap({
       if (p) {
         map.flyTo({
           center: p.properties.coordinates,
-          zoom: 11.6,
-          pitch: 56,
-          bearing: -18,
-          padding: { top: 80, bottom: 60, left: sidebarOpen ? 340 : 0, right: 260 },
+          zoom: 11.4,
+          pitch: 54,
+          bearing: -16,
+          padding: { top: 80, bottom: 120, left: sidebarOpen ? 340 : 0, right: 260 },
           duration: 950,
           essential: true,
         });
@@ -791,8 +1011,8 @@ export function KroumirieMap({
 
     if (cameraCommand.kind === 'route' && computedRoute && computedRoute.coordinates.length >= 2) {
       map.fitBounds(coordsToBounds(computedRoute.coordinates), {
-        padding: { top: 96, bottom: 84, left: leftPad, right: rightPad },
-        pitch: 48,
+        padding: { top: 96, bottom: 144, left: leftPad, right: rightPad },
+        pitch: 46,
         bearing: -8,
         duration: 900,
       });

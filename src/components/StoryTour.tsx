@@ -295,7 +295,6 @@ export function StoryTour({
             key={heroPoi.photo_url}
             src={heroPoi.photo_url}
             alt={lang === 'fr' ? heroPoi.name_fr : heroPoi.name_en}
-            referrerPolicy="no-referrer"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/30 to-black/35" />

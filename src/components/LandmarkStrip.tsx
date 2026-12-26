@@ -17,7 +17,7 @@ export function LandmarkStrip({
   onSelectPoi,
   sidebarOpen,
 }: LandmarkStripProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
 
   return (
     <div
@@ -27,17 +27,19 @@ export function LandmarkStrip({
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-[#090e1a]/90 px-3 py-1.5 font-mono-data text-[10.5px] font-semibold text-slate-200 shadow-lg backdrop-blur-md transition hover:border-cyan-400/70 hover:text-cyan-200"
+        className="inline-flex items-center gap-1.5 rounded-full border border-slate-600/80 bg-[#090e1a]/92 px-3 py-1.5 font-mono-data text-[10.5px] font-semibold text-slate-100 shadow-lg backdrop-blur-md transition hover:border-amber-400/80 hover:text-amber-200"
       >
         <Images size={13} className="text-amber-400" />
-        <span>
-          {lang === 'fr' ? `Photos (${pois.features.length})` : `Photos (${pois.features.length})`}
-        </span>
+        <span>Photos ({pois.features.length})</span>
         {open ? <ChevronDown size={13} /> : <ChevronUp size={13} />}
       </button>
 
       {open && (
-        <div className="dark-scroll mt-2 flex max-w-[calc(100vw-430px)] gap-2 overflow-x-auto rounded-xl border border-slate-700/70 bg-[#090e1a]/92 p-2 shadow-2xl backdrop-blur-xl">
+        <div
+          className={`dark-scroll mt-2 flex gap-2 overflow-x-auto rounded-xl border border-slate-700/75 bg-[#090e1a]/92 p-2 shadow-2xl backdrop-blur-xl ${
+            sidebarOpen ? 'max-w-[calc(100vw-460px)]' : 'max-w-[calc(100vw-110px)]'
+          }`}
+        >
           {pois.features.map((f) => {
             const p = f.properties;
             const active = selectedPoiId === p.id;
@@ -47,7 +49,7 @@ export function LandmarkStrip({
                 key={p.id}
                 type="button"
                 onClick={() => onSelectPoi(p.id)}
-                className={`group relative h-[68px] w-[108px] shrink-0 overflow-hidden rounded-lg border text-left transition ${
+                className={`group relative h-[64px] w-[104px] shrink-0 overflow-hidden rounded-lg border text-left transition ${
                   active
                     ? 'border-amber-400 ring-2 ring-amber-400/40'
                     : 'border-slate-700/80 hover:border-cyan-400/80'
@@ -57,15 +59,13 @@ export function LandmarkStrip({
                   <img
                     src={p.photo_url}
                     alt={shortName}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-110"
                   />
                 ) : (
                   <div className="h-full w-full bg-slate-800" />
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent" />
-                <div className="absolute left-1.5 top-1 rounded bg-black/65 px-1.5 py-0.5 font-mono-data text-[8.5px] font-bold text-amber-300 backdrop-blur-sm">
+                <div className="absolute left-1.5 top-1 rounded bg-black/70 px-1.5 py-0.5 font-mono-data text-[8.5px] font-bold text-amber-300 backdrop-blur-sm">
                   {p.elevation_m}m
                 </div>
                 <div className="absolute bottom-1 left-1.5 right-1.5 truncate text-[9.5px] font-semibold text-white">

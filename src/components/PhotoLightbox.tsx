@@ -46,7 +46,6 @@ export function PhotoLightbox({ lang, poi, onClose }: PhotoLightboxProps) {
           <img
             src={poi.photo_url}
             alt={lang === 'fr' ? poi.name_fr : poi.name_en}
-            referrerPolicy="no-referrer"
             className="max-h-[65vh] w-full object-cover"
           />
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#090e1a] via-[#090e1a]/50 to-transparent p-4 pt-12">

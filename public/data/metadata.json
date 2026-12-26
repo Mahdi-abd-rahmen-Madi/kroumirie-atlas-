@@ -1,0 +1,182 @@
+{
+  "standard": "ISO 19115 (profil léger open data)",
+  "title": "Kroumirie Atlas — Base géospatiale \u0026 routage du Nord-Ouest tunisien",
+  "description_fr": "Jeu de données géospatiales ouvert couvrant la Kroumirie, les Mogods et la vallée de la Medjerda (Jendouba, Béja, Bizerte), construit sur des tracés routiers et pédestres réels OpenStreetMap (OSRM) et des altitudes réelles Copernicus DEM GLO-90 (Open-Meteo).",
+  "description_en": "Open geospatial dataset covering Northwestern Tunisia's Kroumirie, Mogods, and Medjerda valley (Jendouba, Béja, Bizerte), built on real OpenStreetMap road \u0026 trail geometries (OSRM) and Copernicus DEM GLO-90 terrain elevations (Open-Meteo).",
+  "crs": "EPSG:4326",
+  "crs_name": "WGS 84 (World Geodetic System 1984)",
+  "created_at": "2026-12-26T13:59:47Z",
+  "version": "1.0.0",
+  "author": "Mahdi Madi — Ingénieur Géospatial \u0026 Full-Stack",
+  "partners": [
+    "OpenStreetMap (ODbL)",
+    "OSRM",
+    "Copernicus DEM GLO-90 (Open-Meteo)"
+  ],
+  "programme": "Projet personnel open source — Vitrine SIG \u0026 Routage (Tunisie)",
+  "reference_document": "osm_osrm + copernicus_dem_90m",
+  "bbox": [
+    8.3035,
+    36.3798,
+    9.8303,
+    37.2135
+  ],
+  "lineage": [
+    "1. Géoréférencement de 10 sites naturels, géologiques et patrimoniaux du Nord-Ouest tunisien (gouvernorats de Jendouba, Béja et Bizerte, EPSG:4326).",
+    "2. Extraction des géométries routières et pédestres réelles depuis OpenStreetMap via OSRM (14 tronçons SEG-001 à SEG-014) et assemblage des 3 circuits thématiques CIR-001, CIR-002 et CIR-003.",
+    "3. Échantillonnage altimétrique réel sur le MNT Copernicus DEM GLO-90 via l'API Open-Meteo Elevation (7 m à Tabarka jusqu'à 715 m à Aïn Draham).",
+    "4. Exécution automatisée du pipeline Go (cmd/geopipe) : 7 contrôles QA (RFC 7946, intégrité des tronçons atomiques 2D, FK, IDs harmonisés, connexité BFS) et export GeoJSON / ISO 19115 compatible QGIS, PostGIS et R (sf / osrm)."
+  ],
+  "deliverables": [
+    "circuits.geojson",
+    "pois.geojson",
+    "routing_network.geojson",
+    "metadata.json",
+    "validation_report.json"
+  ],
+  "attribute_dictionary": {
+    "circuits": [
+      {
+        "field": "id",
+        "type": "string",
+        "nullable": false,
+        "constraint": "^CIR-\\d{3}$ (PK)",
+        "description_fr": "Identifiant harmonisé unique du circuit",
+        "description_en": "Unique harmonized circuit identifier",
+        "example": "CIR-001"
+      },
+      {
+        "field": "name_fr",
+        "type": "string",
+        "nullable": false,
+        "description_fr": "Intitulé officiel en français",
+        "description_en": "Official French circuit title",
+        "example": "Traversée de Kroumirie \u0026 Cités Antiques"
+      },
+      {
+        "field": "difficulty",
+        "type": "enum",
+        "nullable": false,
+        "constraint": "Facile | Modérée | Difficile",
+        "description_fr": "Niveau de difficulté physique",
+        "description_en": "Physical difficulty level",
+        "example": "Modérée"
+      },
+      {
+        "field": "distance_km",
+        "type": "number",
+        "nullable": false,
+        "constraint": "\u003e 0 (OSM / OSRM)",
+        "description_fr": "Longueur routière cumulée réelle en kilomètres",
+        "description_en": "Real cumulative road length in kilometers",
+        "example": "178.0"
+      },
+      {
+        "field": "elevation_gain_m",
+        "type": "integer",
+        "nullable": false,
+        "constraint": "\u003e= 0 (DEM 90m)",
+        "description_fr": "Dénivelé positif cumulé issu de Copernicus DEM GLO-90 (m)",
+        "description_en": "Cumulative elevation gain from Copernicus DEM GLO-90 (m)",
+        "example": "1520"
+      },
+      {
+        "field": "duration_hours",
+        "type": "number",
+        "nullable": false,
+        "constraint": "\u003e 0",
+        "description_fr": "Durée recommandée de parcours (heures)",
+        "description_en": "Recommended duration (hours)",
+        "example": "4.5"
+      },
+      {
+        "field": "theme",
+        "type": "string",
+        "nullable": false,
+        "description_fr": "Thématique principale (géologie, forêt, patrimoine)",
+        "description_en": "Primary theme (geology, forest, heritage)",
+        "example": "Grès numidiens, crêtes forestières..."
+      },
+      {
+        "field": "status",
+        "type": "enum",
+        "nullable": false,
+        "constraint": "brouillon | validé | publié",
+        "description_fr": "Statut de validation topologique",
+        "description_en": "Topological validation status",
+        "example": "validé"
+      }
+    ],
+    "pois": [
+      {
+        "field": "id",
+        "type": "string",
+        "nullable": false,
+        "constraint": "^POI-\\d{3}$ (PK)",
+        "description_fr": "Identifiant harmonisé unique du point d'intérêt",
+        "description_en": "Unique harmonized POI identifier",
+        "example": "POI-007"
+      },
+      {
+        "field": "circuit_id",
+        "type": "string",
+        "nullable": false,
+        "constraint": "FK → circuits.id",
+        "description_fr": "Clé étrangère vers le circuit de rattachement",
+        "description_en": "Foreign key referencing parent circuit",
+        "example": "CIR-001"
+      },
+      {
+        "field": "category",
+        "type": "enum",
+        "nullable": false,
+        "constraint": "géosite | patrimoine_culturel | paysage | service",
+        "description_fr": "Catégorie thématique normalisée",
+        "description_en": "Standardized thematic category",
+        "example": "patrimoine_culturel"
+      },
+      {
+        "field": "name_fr",
+        "type": "string",
+        "nullable": false,
+        "description_fr": "Nom officiel du site en français",
+        "description_en": "Official site name in French",
+        "example": "Dougga (Thugga) — Cité Antique UNESCO"
+      },
+      {
+        "field": "description_fr",
+        "type": "string",
+        "nullable": false,
+        "description_fr": "Notice descriptive scientifique et culturelle",
+        "description_en": "Scientific \u0026 cultural description",
+        "example": "Site archéologique inscrit à l'UNESCO..."
+      },
+      {
+        "field": "elevation_m",
+        "type": "integer",
+        "nullable": false,
+        "constraint": "Copernicus DEM 90m",
+        "description_fr": "Altitude réelle du site (m)",
+        "description_en": "Real site elevation (m)",
+        "example": "572"
+      },
+      {
+        "field": "commune",
+        "type": "string",
+        "nullable": false,
+        "description_fr": "Délégation / gouvernorat de localisation",
+        "description_en": "Delegation / governorate location",
+        "example": "Téboursouk (Béja)"
+      },
+      {
+        "field": "coordinates",
+        "type": "array[lon,lat]",
+        "nullable": false,
+        "constraint": "EPSG:4326",
+        "description_fr": "Coordonnées géographiques WGS84 [longitude, latitude]",
+        "description_en": "WGS84 geographic coordinates [lon, lat]",
+        "example": "[9.219, 36.4225]"
+      }
+    ]
+  }
+}

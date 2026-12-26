@@ -1,0 +1,120 @@
+{
+  "status": "PASS",
+  "crs": "EPSG:4326",
+  "generated_at": "2026-12-26T13:59:47Z",
+  "passed_checks": 7,
+  "total_checks": 7,
+  "bbox": [
+    8.3035,
+    36.3798,
+    9.8303,
+    37.2135
+  ],
+  "total_circuit_km": 418.8,
+  "total_network_km": 650.2,
+  "feature_counts": {
+    "circuits": 3,
+    "pois": 10,
+    "routing_edges": 14
+  },
+  "routing_source": "osm_osrm + copernicus_dem_90m",
+  "checks": [
+    {
+      "id": "crs_and_bounds",
+      "label_fr": "CRS EPSG:4326 \u0026 emprise Nord-Ouest (Kroumirie)",
+      "label_en": "CRS EPSG:4326 \u0026 Northwest Tunisia extent",
+      "status": "PASS",
+      "details_fr": "Emprise WGS84 valide couvrant Tabarka–El Feija–Dougga–Ichkeul ([8.303, 36.380] → [9.830, 37.214]).",
+      "details_en": "Valid WGS84 extent covering Tabarka–El Feija–Dougga–Ichkeul ([8.303, 36.380] → [9.830, 37.214]).",
+      "metrics": {
+        "bbox": [
+          8.3035,
+          36.3798,
+          9.8303,
+          37.2135
+        ],
+        "crs": "EPSG:4326"
+      }
+    },
+    {
+      "id": "geometry_validity",
+      "label_fr": "Validité géométrique (RFC 7946)",
+      "label_en": "Geometry validity (RFC 7946)",
+      "status": "PASS",
+      "details_fr": "1074 sommets réels contrôlés : aucune géométrie vide, invalide ou dupliquée consécutivement.",
+      "details_en": "1074 real vertices audited: zero empty, invalid, or consecutive duplicate vertices.",
+      "metrics": {
+        "duplicate_consecutive_vertices": 0,
+        "invalid_geometries": 0,
+        "total_vertices": 1074
+      }
+    },
+    {
+      "id": "topology_continuity",
+      "label_fr": "Continuité topologique \u0026 accrochage routier OSM",
+      "label_en": "Topology continuity \u0026 OSM road snapping",
+      "status": "PASS",
+      "details_fr": "Écart inter-sommet maximal : 5.69 km (seuil ≤ 25 km). Décalage max POI–route OSM : 1312.6 m (seuil ≤ 1500 m).",
+      "details_en": "Max inter-vertex gap: 5.69 km (threshold ≤ 25 km). Max POI-to-OSM-road offset: 1312.6 m (threshold ≤ 1500 m).",
+      "metrics": {
+        "max_poi_snap_m": 1312.6,
+        "max_vertex_gap_km": 5.69
+      }
+    },
+    {
+      "id": "self_intersection",
+      "label_fr": "Intégrité des tronçons OSM \u0026 audit d'auto-intersections",
+      "label_en": "Atomic OSM edge integrity \u0026 self-intersection audit",
+      "status": "PASS",
+      "details_fr": "0 auto-intersection sur les 14 tronçons OSM atomiques (test d'orientation 2D). 51 recouvrement(s) d'antennes en cul-de-sac sur circuits fusionnés (Cap Serrat / Dougga).",
+      "details_en": "0 self-intersections across 14 atomic OSM edges (2D orientation test). 51 cul-de-sac spur overlap(s) on merged routes (Cap Serrat / Dougga).",
+      "metrics": {
+        "by_circuit": {
+          "CIR-001": 10,
+          "CIR-002": 41,
+          "CIR-003": 0
+        },
+        "circuit_spur_overlaps": 51,
+        "edge_crossings": 0
+      }
+    },
+    {
+      "id": "referential_integrity",
+      "label_fr": "Intégrité référentielle (FK circuit_id)",
+      "label_en": "Referential integrity (FK circuit_id)",
+      "status": "PASS",
+      "details_fr": "10/10 POI liés à un identifiant de circuit valide (0 clé orpheline).",
+      "details_en": "10/10 POIs linked to a valid circuit ID (0 orphaned foreign keys).",
+      "metrics": {
+        "linked_pois": 10,
+        "orphans": 0,
+        "total_pois": 10
+      }
+    },
+    {
+      "id": "harmonized_ids",
+      "label_fr": "Harmonisation \u0026 unicité des identifiants",
+      "label_en": "Harmonized \u0026 unique identifier schema",
+      "status": "PASS",
+      "details_fr": "Conventions CIR-###, POI-### et SEG-### respectées à 100% (27 entités uniques).",
+      "details_en": "CIR-###, POI-###, and SEG-### conventions satisfied 100% (27 unique entities).",
+      "metrics": {
+        "issues": 0,
+        "total_entities": 27
+      }
+    },
+    {
+      "id": "routing_graph_connectivity",
+      "label_fr": "Connexité du graphe de routage",
+      "label_en": "Routing graph connectivity",
+      "status": "PASS",
+      "details_fr": "1 composante connexe couvrant 10/10 nœuds POI via 14 segments routables (parcours BFS).",
+      "details_en": "1 connected component covering 10/10 POI nodes via 14 routable edges (BFS traversal).",
+      "metrics": {
+        "edge_count": 14,
+        "reachable_nodes": 10,
+        "total_nodes": 10
+      }
+    }
+  ]
+}

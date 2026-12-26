@@ -30,8 +30,11 @@ Application **StoryMaps interactive** et **pipeline de qualité spatiale en Go p
   - Moteur **Dijkstra** local sur les vrais tronçons OSM (modes *Route*, *Panoramique*, *Rando / Crête* avec règle de Naismith), support d'étape (`via`), profil altimétrique SVG et export GeoJSON.
   - Option **OSRM live** avec délai strict et bascule transparente vers le graphe local.
 - **Interface StoryMap 3D & Explore Live (style OptiGrid / Sentinel NYC — `React 19 + TS + Tailwind v4 + MapLibre GL JS 5`)** :
-  - **Mode StoryMap guidé (6 chapitres auto-avancés)** avec carte plein écran sombre, caméra 3D (`pitch`/`bearing`), barre de progression animée, tracé en direct *Tabarka → Dougga UNESCO* et *Aïn Draham → Béni M'Tir* (sentier des chênes-lièges).
-  - **Mode Explore Live** : barre latérale flottante repliable (`1 · Circuits & Routage` | `2 · QA SIG & Open Data`), inspecteur POI en haut à droite, 3 fonds de carte gratuits sans clé API (*Dark*, *Topo*, *Satellite*), raccourcis clavier (`1`–`2`, `←`/`→`, `Esc`) et bascule **FR / EN**.
+  - **Relief 3D réel & Hillshade** : tuiles **AWS Terrarium DEM** avec exagération réglable (`1.0×`–`3.0×`), ombrage montagneux dynamique et horizon atmosphérique.
+  - **Photographies réelles vérifiées** : 10 photos Wikimedia Commons intégrées aux cartes **StoryTour**, à l'inspecteur POI, au **bandeau photo** repliable et au **Lightbox** plein écran (avec crédits CC).
+  - **Isochrones routiers 30 / 60 / 90 min** : calcul côté client via Dijkstra sur le graphe OSM réel (activables depuis le chapitre 5 ou depuis n'importe quel POI).
+  - **Survol 3D & Scrubbing altimétrique** : survoler un profil DEM place un repère lumineux en direct sur la carte 3D (avec pente `%`), et **Survol 3D** anime la caméra le long de la route ou du circuit.
+  - **Mode StoryMap guidé (6 chapitres auto-avancés)** & **Mode Explore Live** (`1 · Circuits & Routage` | `2 · QA SIG & Open Data`), 3 fonds sans clé API (*OpenFreeMap Dark*, *Topo*, *Satellite*), raccourcis clavier (`1`–`2`, `←`/`→`, `Esc`) et bascule **FR / EN**.
 - **Script compagnon R (`scripts/kroumirie_routing_osrm.R`)** :
   - Workflow open source exploitant **`sf`** et **`osrm`** (alternatives hors-ligne : **`r5r`**, **`dodgr`**) pour calculer des itinéraires routiers, matrices de temps et isochrones autour d'Aïn Draham.
 

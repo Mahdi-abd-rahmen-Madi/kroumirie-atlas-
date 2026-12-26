@@ -82,6 +82,9 @@ type POISpec struct {
 	Coord         [2]float64 // [lon, lat]
 	GeologyNoteFR string
 	GeologyNoteEN string
+	PhotoURL      string
+	PhotoCredit   string
+	PhotoLicense  string
 }
 
 type ElevationPoint struct {
@@ -575,6 +578,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{8.7575, 36.9565},
 			GeologyNoteFR: "Grès du flysch numidien (Oligocène) fortement redressés",
 			GeologyNoteEN: "Steeply tilted Numidian flysch sandstone (Oligocene)",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Aiguilles_de_Tabarka_4.jpg/960px-Aiguilles_de_Tabarka_4.jpg",
+			PhotoCredit:   "Touzrimounir / Wikimedia Commons",
+			PhotoLicense:  "CC BY-SA 4.0",
 		},
 		{
 			ID:            "POI-002",
@@ -589,6 +595,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{8.3167, 36.4945},
 			GeologyNoteFR: "Sols acides humifères sur alternances gréso-argileuses numidiennes",
 			GeologyNoteEN: "Acidic forest soils over Numidian sandstone-clay alternations",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Feija_National_Park_5.JPG/960px-Feija_National_Park_5.JPG",
+			PhotoCredit:   "Mokdad.nysrine / Wikimedia Commons",
+			PhotoLicense:  "CC BY-SA 3.0",
 		},
 		{
 			ID:            "POI-003",
@@ -603,6 +612,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{8.5795, 36.7625},
 			GeologyNoteFR: "Circulation hydrominérale profonde liée aux failles telliennes",
 			GeologyNoteEN: "Deep fault-controlled hydrothermal circulation (Tellian nappes)",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Kroumirie.jpg/960px-Kroumirie.jpg",
+			PhotoCredit:   "Wikimedia Commons",
+			PhotoLicense:  "CC BY-SA 3.0",
 		},
 		{
 			ID:            "POI-004",
@@ -617,6 +629,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{8.6870, 36.7785},
 			GeologyNoteFR: "Ligne de partage des eaux méditerranéenne (bassin Oued Ellil)",
 			GeologyNoteEN: "Mediterranean watershed divide (Oued Ellil catchment)",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A%C3%AFn_Draham%2C_d%C3%A9cembre_2014_%2803%29.jpg/960px-A%C3%AFn_Draham%2C_d%C3%A9cembre_2014_%2803%29.jpg",
+			PhotoCredit:   "Habib M’henni / Wikimedia Commons",
+			PhotoLicense:  "CC BY 3.0",
 		},
 		{
 			ID:            "POI-005",
@@ -631,6 +646,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{8.7310, 36.7405},
 			GeologyNoteFR: "Retenue hydraulique ancrée sur les bancs compacts du Numidien",
 			GeologyNoteEN: "Reservoir anchored into compact Numidian sandstone strata",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Barrage_beni_mtir_vue_d_ehaut.jpg/960px-Barrage_beni_mtir_vue_d_ehaut.jpg",
+			PhotoCredit:   "Noomen9 / Wikimedia Commons",
+			PhotoLicense:  "CC BY-SA 4.0",
 		},
 		{
 			ID:            "POI-006",
@@ -645,6 +663,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{8.7555, 36.5585},
 			GeologyNoteFR: "Terrasses quaternaires de la Medjerda et pierres calcaires locales",
 			GeologyNoteEN: "Quaternary Medjerda terraces & locally quarried limestone ashlar",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Bulla_regia_archaeological_site.jpg/960px-Bulla_regia_archaeological_site.jpg",
+			PhotoCredit:   "Houss 2020 / Wikimedia Commons",
+			PhotoLicense:  "CC BY-SA 4.0",
 		},
 		{
 			ID:            "POI-007",
@@ -659,6 +680,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{9.2190, 36.4225},
 			GeologyNoteFR: "Plateau calcaire éocène (formation Bou Dabbous) dominant la plaine",
 			GeologyNoteEN: "Eocene limestone plateau (Bou Dabbous formation) over the plain",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Dougga%2C_Beja.jpg/960px-Dougga%2C_Beja.jpg",
+			PhotoCredit:   "Emna Trabelsi / Wikimedia Commons",
+			PhotoLicense:  "CC BY-SA 3.0",
 		},
 		{
 			ID:            "POI-008",
@@ -673,6 +697,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{9.4430, 36.5515},
 			GeologyNoteFR: "Plaine alluviale fertile et méandres quaternaires de la Medjerda",
 			GeologyNoteEN: "Fertile alluvial floodplains & Quaternary Medjerda river meanders",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Grande_Mosqu%C3%A9e_de_Testour_31.jpg/960px-Grande_Mosqu%C3%A9e_de_Testour_31.jpg",
+			PhotoCredit:   "Noomen9 / Wikimedia Commons",
+			PhotoLicense:  "CC BY-SA 4.0",
 		},
 		{
 			ID:            "POI-009",
@@ -687,6 +714,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{9.2115, 37.2135},
 			GeologyNoteFR: "Plissements côtiers et dunes littorales fixées des Mogods",
 			GeologyNoteEN: "Folded coastal sandstone strata & stabilized Mogods dune fields",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Cap_Serrat_-_May_2009.jpg/960px-Cap_Serrat_-_May_2009.jpg",
+			PhotoCredit:   "DrFO.Jr.Tn / Wikimedia Commons",
+			PhotoLicense:  "CC BY 3.0",
 		},
 		{
 			ID:            "POI-010",
@@ -701,6 +731,9 @@ func buildPOIs() []POISpec {
 			Coord:         [2]float64{9.6745, 37.1365},
 			GeologyNoteFR: "Horst calcaire triasico-jurassique et karsts littoraux (UNESCO)",
 			GeologyNoteEN: "Triassic-Jurassic limestone horst & coastal karst system (UNESCO)",
+			PhotoURL:      "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Vue_matinale_de_la_montagne_dominant_le_parc_Ichkeul.jpg/960px-Vue_matinale_de_la_montagne_dominant_le_parc_Ichkeul.jpg",
+			PhotoCredit:   "Wikimedia Commons",
+			PhotoLicense:  "CC BY-SA 3.0",
 		},
 	}
 }
@@ -1234,6 +1267,9 @@ func buildMetadata(bbox [4]float64, generatedAt, routingSource string) Metadata 
 				{Field: "elevation_m", Type: "integer", Nullable: false, Constraint: "Copernicus DEM 90m", DescriptionFR: "Altitude réelle du site (m)", DescriptionEN: "Real site elevation (m)", Example: "572"},
 				{Field: "commune", Type: "string", Nullable: false, DescriptionFR: "Délégation / gouvernorat de localisation", DescriptionEN: "Delegation / governorate location", Example: "Téboursouk (Béja)"},
 				{Field: "coordinates", Type: "array[lon,lat]", Nullable: false, Constraint: "EPSG:4326", DescriptionFR: "Coordonnées géographiques WGS84 [longitude, latitude]", DescriptionEN: "WGS84 geographic coordinates [lon, lat]", Example: "[9.219, 36.4225]"},
+				{Field: "photo_url", Type: "string (URL)", Nullable: true, Constraint: "Wikimedia Commons", DescriptionFR: "Photographie réelle vérifiée (960px)", DescriptionEN: "Verified real landmark photo (960px)", Example: "https://thumb.wikimedia.org/.../Dougga.jpg"},
+				{Field: "photo_credit", Type: "string", Nullable: true, DescriptionFR: "Auteur / source photographique", DescriptionEN: "Photo author / attribution", Example: "Emna Trabelsi / Wikimedia Commons"},
+				{Field: "photo_license", Type: "string", Nullable: true, DescriptionFR: "Licence libre associée", DescriptionEN: "Open license", Example: "CC BY-SA 3.0"},
 			},
 		},
 	}
@@ -1431,6 +1467,9 @@ func runPipeline(outDir string, fetchLive bool, snapshotPath string) (Validation
 				"commune":         p.Commune,
 				"geology_note_fr": p.GeologyNoteFR,
 				"geology_note_en": p.GeologyNoteEN,
+				"photo_url":       p.PhotoURL,
+				"photo_credit":    p.PhotoCredit,
+				"photo_license":   p.PhotoLicense,
 				"coordinates":     p.Coord,
 			},
 		})

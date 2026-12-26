@@ -33,7 +33,10 @@
         "geology_note_fr": "Grès du flysch numidien (Oligocène) fortement redressés",
         "id": "POI-001",
         "name_en": "Tabarka — The Needles \u0026 Genoese Fort",
-        "name_fr": "Tabarka — Les Aiguilles \u0026 Fort Génois"
+        "name_fr": "Tabarka — Les Aiguilles \u0026 Fort Génois",
+        "photo_credit": "Touzrimounir / Wikimedia Commons",
+        "photo_license": "CC BY-SA 4.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Aiguilles_de_Tabarka_4.jpg/960px-Aiguilles_de_Tabarka_4.jpg"
       }
     },
     {
@@ -61,7 +64,10 @@
         "geology_note_fr": "Sols acides humifères sur alternances gréso-argileuses numidiennes",
         "id": "POI-002",
         "name_en": "El Feija National Park",
-        "name_fr": "Parc National d’El Feija"
+        "name_fr": "Parc National d’El Feija",
+        "photo_credit": "Mokdad.nysrine / Wikimedia Commons",
+        "photo_license": "CC BY-SA 3.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Feija_National_Park_5.JPG/960px-Feija_National_Park_5.JPG"
       }
     },
     {
@@ -89,7 +95,10 @@
         "geology_note_fr": "Circulation hydrominérale profonde liée aux failles telliennes",
         "id": "POI-003",
         "name_en": "Hammam Bourguiba — Thermal Springs",
-        "name_fr": "Hammam Bourguiba — Sources Hydrothermales"
+        "name_fr": "Hammam Bourguiba — Sources Hydrothermales",
+        "photo_credit": "Wikimedia Commons",
+        "photo_license": "CC BY-SA 3.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Kroumirie.jpg/960px-Kroumirie.jpg"
       }
     },
     {
@@ -117,7 +126,10 @@
         "geology_note_fr": "Ligne de partage des eaux méditerranéenne (bassin Oued Ellil)",
         "id": "POI-004",
         "name_en": "Aïn Draham — Kroumirie Ridges",
-        "name_fr": "Aïn Draham — Crêtes de Kroumirie"
+        "name_fr": "Aïn Draham — Crêtes de Kroumirie",
+        "photo_credit": "Habib M’henni / Wikimedia Commons",
+        "photo_license": "CC BY 3.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/A%C3%AFn_Draham%2C_d%C3%A9cembre_2014_%2803%29.jpg/960px-A%C3%AFn_Draham%2C_d%C3%A9cembre_2014_%2803%29.jpg"
       }
     },
     {
@@ -145,7 +157,10 @@
         "geology_note_fr": "Retenue hydraulique ancrée sur les bancs compacts du Numidien",
         "id": "POI-005",
         "name_en": "Béni M’Tir — Dam \u0026 Waterfall",
-        "name_fr": "Béni M’Tir — Barrage \u0026 Cascade"
+        "name_fr": "Béni M’Tir — Barrage \u0026 Cascade",
+        "photo_credit": "Noomen9 / Wikimedia Commons",
+        "photo_license": "CC BY-SA 4.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Barrage_beni_mtir_vue_d_ehaut.jpg/960px-Barrage_beni_mtir_vue_d_ehaut.jpg"
       }
     },
     {
@@ -173,7 +188,10 @@
         "geology_note_fr": "Terrasses quaternaires de la Medjerda et pierres calcaires locales",
         "id": "POI-006",
         "name_en": "Bulla Regia — Underground Villas",
-        "name_fr": "Bulla Regia — Villas Souterraines"
+        "name_fr": "Bulla Regia — Villas Souterraines",
+        "photo_credit": "Houss 2020 / Wikimedia Commons",
+        "photo_license": "CC BY-SA 4.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Bulla_regia_archaeological_site.jpg/960px-Bulla_regia_archaeological_site.jpg"
       }
     },
     {
@@ -201,7 +219,10 @@
         "geology_note_fr": "Plateau calcaire éocène (formation Bou Dabbous) dominant la plaine",
         "id": "POI-007",
         "name_en": "Dougga (Thugga) — UNESCO Ancient City",
-        "name_fr": "Dougga (Thugga) — Cité Antique UNESCO"
+        "name_fr": "Dougga (Thugga) — Cité Antique UNESCO",
+        "photo_credit": "Emna Trabelsi / Wikimedia Commons",
+        "photo_license": "CC BY-SA 3.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Dougga%2C_Beja.jpg/960px-Dougga%2C_Beja.jpg"
       }
     },
     {
@@ -229,7 +250,10 @@
         "geology_note_fr": "Plaine alluviale fertile et méandres quaternaires de la Medjerda",
         "id": "POI-008",
         "name_en": "Testour — Medjerda Valley",
-        "name_fr": "Testour — Vallée de la Medjerda"
+        "name_fr": "Testour — Vallée de la Medjerda",
+        "photo_credit": "Noomen9 / Wikimedia Commons",
+        "photo_license": "CC BY-SA 4.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Grande_Mosqu%C3%A9e_de_Testour_31.jpg/960px-Grande_Mosqu%C3%A9e_de_Testour_31.jpg"
       }
     },
     {
@@ -257,7 +281,10 @@
         "geology_note_fr": "Plissements côtiers et dunes littorales fixées des Mogods",
         "id": "POI-009",
         "name_en": "Cap Serrat — Mogods Cliffs",
-        "name_fr": "Cap Serrat — Falaises des Mogods"
+        "name_fr": "Cap Serrat — Falaises des Mogods",
+        "photo_credit": "DrFO.Jr.Tn / Wikimedia Commons",
+        "photo_license": "CC BY 3.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Cap_Serrat_-_May_2009.jpg/960px-Cap_Serrat_-_May_2009.jpg"
       }
     },
     {
@@ -285,7 +312,10 @@
         "geology_note_fr": "Horst calcaire triasico-jurassique et karsts littoraux (UNESCO)",
         "id": "POI-010",
         "name_en": "Ichkeul National Park (UNESCO)",
-        "name_fr": "Parc National de l’Ichkeul (UNESCO)"
+        "name_fr": "Parc National de l’Ichkeul (UNESCO)",
+        "photo_credit": "Wikimedia Commons",
+        "photo_license": "CC BY-SA 3.0",
+        "photo_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Vue_matinale_de_la_montagne_dominant_le_parc_Ichkeul.jpg/960px-Vue_matinale_de_la_montagne_dominant_le_parc_Ichkeul.jpg"
       }
     }
   ]

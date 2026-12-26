@@ -6,11 +6,13 @@ import {
   Download,
   Footprints,
   Navigation,
+  Play,
+  Square,
   Trash2,
 } from 'lucide-react';
 import { downloadJsonFile, formatDuration } from '../lib/geo';
 import { ROUTE_MODE_LABELS, UI } from '../lib/i18n';
-import type { ComputedRoute, Lang, POIsCollection, RouteMode } from '../types/atlas';
+import type { ComputedRoute, Lang, POIsCollection, RouteMode, ScrubPoint } from '../types/atlas';
 import { ElevationChart } from './ElevationChart';
 
 interface RoutingWidgetProps {
@@ -23,6 +25,10 @@ interface RoutingWidgetProps {
   useLiveOSRM: boolean;
   isComputing: boolean;
   route: ComputedRoute | null;
+  isFlying: boolean;
+  onStartFly: () => void;
+  onStopFly: () => void;
+  onHoverElevation: (pt: ScrubPoint | null) => void;
   onChangeOrigin: (id: string) => void;
   onChangeVia: (id: string) => void;
   onChangeDestination: (id: string) => void;
@@ -48,6 +54,10 @@ export function RoutingWidget({
   useLiveOSRM,
   isComputing,
   route,
+  isFlying,
+  onStartFly,
+  onStopFly,
+  onHoverElevation,
   onChangeOrigin,
   onChangeVia,
   onChangeDestination,
@@ -258,7 +268,16 @@ export function RoutingWidget({
                 {route.engine === 'osrm_live' ? 'OSRM LIVE' : 'DIJKSTRA'}
               </span>
             </div>
-            <ElevationChart profile={route.elevation_profile} accentColor="#fbbf24" height={78} />
+            <ElevationChart
+              profile={route.elevation_profile}
+              coords={route.coordinates}
+              accentColor="#fbbf24"
+              height={84}
+              onHoverPoint={onHoverElevation}
+            />
+            <div className="mt-1 text-center font-mono-data text-[8.5px] text-slate-500">
+              {lang === 'fr' ? 'Survolez la courbe pour placer le repère 3D' : 'Hover profile to scrub 3D map beacon'}
+            </div>
           </div>
 
           <div>
@@ -289,19 +308,38 @@ export function RoutingWidget({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
+              onClick={isFlying ? onStopFly : onStartFly}
+              className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-bold transition ${
+                isFlying
+                  ? 'bg-rose-500 text-white hover:bg-rose-400'
+                  : 'bg-amber-400 text-[#020617] hover:brightness-110'
+              }`}
+            >
+              {isFlying ? <Square size={11} /> : <Play size={11} />}
+              {isFlying
+                ? lang === 'fr'
+                  ? 'Stop'
+                  : 'Stop'
+                : lang === 'fr'
+                  ? 'Survol 3D'
+                  : 'Fly 3D'}
+            </button>
+            <button
+              type="button"
               onClick={handleExport}
               className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-cyan-400 px-2.5 py-1.5 text-[11px] font-bold text-[#020617] transition hover:brightness-110"
             >
               <Download size={12} />
-              {UI.exportRoute[lang]}
+              GeoJSON
             </button>
             <button
               type="button"
               onClick={onClear}
-              className="flex items-center justify-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-medium text-slate-300 transition hover:border-rose-500/60 hover:text-rose-300"
+              aria-label={UI.clearRoute[lang]}
+              title={UI.clearRoute[lang]}
+              className="flex items-center justify-center rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-[11px] text-slate-300 transition hover:border-rose-500/60 hover:text-rose-300"
             >
               <Trash2 size={12} />
-              {UI.clearRoute[lang]}
             </button>
           </div>
         </div>

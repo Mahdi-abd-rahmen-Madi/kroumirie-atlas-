@@ -63,6 +63,9 @@ export interface POIProperties {
   commune: string;
   geology_note_fr: string;
   geology_note_en: string;
+  photo_url?: string;
+  photo_credit?: string;
+  photo_license?: string;
   coordinates: [number, number];
 }
 
@@ -198,6 +201,41 @@ export interface LayerVisibility {
   circuits: boolean;
   routingNetwork: boolean;
   categories: Record<POICategory, boolean>;
+}
+
+export interface TerrainSettings {
+  terrain3D: boolean;
+  hillshade: boolean;
+  exaggeration: number;
+}
+
+export interface ScrubPoint {
+  coord: [number, number];
+  km: number;
+  elevM: number;
+  slopePct: number;
+}
+
+export interface IsochroneProperties {
+  center_id: string;
+  minutes: number;
+  color: string;
+  reachable_pois: number;
+}
+
+export interface PolygonGeom {
+  type: 'Polygon';
+  coordinates: [number, number][][];
+}
+
+export type IsochroneCollection = FeatureCollection<PolygonGeom, IsochroneProperties>;
+
+export interface FlyThroughProgress {
+  km: number;
+  totalKm: number;
+  elevM: number;
+  pct: number;
+  label: string;
 }
 
 export interface AtlasData {

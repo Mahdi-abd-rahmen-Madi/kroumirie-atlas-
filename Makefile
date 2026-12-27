@@ -5,14 +5,14 @@ data:
 
 test:
 	go test -v ./cmd/geopipe/...
-	npm test
+	pnpm test
 
 dev:
-	npm run dev
+	pnpm run dev
 
 build: data
-	npm run build
+	pnpm run build
 
 verify: test
-	npm run typecheck
-	npm run build
+	pnpm run typecheck
+	pnpm run build

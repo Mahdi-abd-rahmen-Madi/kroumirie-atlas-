@@ -51,23 +51,23 @@ An independent open-source **StoryMaps web application** and **pure Go spatial Q
 ```bash
 # 1. Tester et régénérer les livrables SIG + QA depuis le snapshot OSM/DEM embarqué
 go test -v ./cmd/geopipe/...
-npm run data:build          # ou : go run ./cmd/geopipe -out public/data
+pnpm run data:build          # ou : go run ./cmd/geopipe -out public/data
 
 # Optionnel : rafraîchir les tracés réels OSM & altitudes DEM depuis les APIs publiques
-npm run data:fetch          # ou : go run ./cmd/geopipe -fetch -out public/data
+pnpm run data:fetch          # ou : go run ./cmd/geopipe -fetch -out public/data
 
 # 2. Installer et lancer le frontend
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 
 # 3. Vérification complète & build statique (./dist)
-npm run typecheck
-npm test
-npm run build
+pnpm run typecheck
+pnpm test
+pnpm run build
 ```
 
 ### Déploiement GitHub Pages
 
-Le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) exécute automatiquement `go test`, `go run ./cmd/geopipe`, `npm ci`, `npm run typecheck`, `npm test`, `npm run build` (`base: './'`), puis publie `./dist` sur GitHub Pages.
+Le workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) exécute automatiquement `go test`, `go run ./cmd/geopipe`, `pnpm install --frozen-lockfile`, `pnpm run typecheck`, `pnpm test`, `pnpm run build` (`base: './'`), puis publie `./dist` sur GitHub Pages.
 
 > Activez **Settings → Pages → Source: GitHub Actions** dans les paramètres du dépôt GitHub.

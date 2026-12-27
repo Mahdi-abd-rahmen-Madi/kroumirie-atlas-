@@ -49,8 +49,8 @@ export const UI = {
     en: 'Initializing Kroumirie Atlas…',
   },
   loadError: {
-    fr: 'Impossible de charger ./data/. Exécutez `npm run data:build`.',
-    en: 'Unable to load ./data/. Run `npm run data:build`.',
+    fr: 'Impossible de charger ./data/. Exécutez `pnpm run data:build`.',
+    en: 'Unable to load ./data/. Run `pnpm run data:build`.',
   },
   modeRouting: {
     fr: '1 · Circuits & Routage',
